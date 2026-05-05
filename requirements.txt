@@ -1,0 +1,8 @@
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+playwright>=1.44
+python-dateutil>=2.9
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2
