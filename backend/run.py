@@ -3,7 +3,10 @@ from bs4 import BeautifulSoup
 import json
 import csv
 import time
+from pathlib import Path
 from urllib.parse import urlencode
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 def scrape_craigslist_cars(location='tucson', purveyor='owner', max_pages=7):
     """
@@ -85,6 +88,8 @@ def save_to_csv(listings, filename="tucson_cars_by_owner.csv"):
     if not listings:
         print("No data to save")
         return
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    filename = DATA_DIR / filename
     with open(filename, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=listings[0].keys())
         writer.writeheader()
@@ -93,6 +98,8 @@ def save_to_csv(listings, filename="tucson_cars_by_owner.csv"):
 
 
 def save_to_json(listings, filename="tucson_cars_by_owner.json"):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    filename = DATA_DIR / filename
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(listings, f, indent=2, ensure_ascii=False)
     print(f"💾 Saved {len(listings)} listings to {filename}")

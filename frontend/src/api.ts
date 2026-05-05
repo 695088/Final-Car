@@ -1,5 +1,7 @@
 import type { Listing, ListingsParams, MarketplaceMeta } from './types'
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+
 function qs(params: Record<string, string | number | boolean | undefined | string[] | null>) {
   const u = new URLSearchParams()
   Object.entries(params).forEach(([k, v]) => {
@@ -25,7 +27,7 @@ export async function fetchListings(p: ListingsParams): Promise<{ listings: List
     sort: p.sort ?? 'best_deal',
     watchlist_only: p.watchlist_only ? true : undefined,
   })
-  const r = await fetch(`/api/listings${query}`)
+  const r = await fetch(`${API_BASE}/api/listings${query}`)
   if (!r.ok) throw new Error(await r.text())
   return r.json()
 }
@@ -40,7 +42,7 @@ export async function fetchBestDeal(p: Omit<ListingsParams, 'sort'>): Promise<{ 
     deal_status: p.deal_status,
     watchlist_only: p.watchlist_only ? true : undefined,
   })
-  const r = await fetch(`/api/best-deal${query}`)
+  const r = await fetch(`${API_BASE}/api/best-deal${query}`)
   if (!r.ok) throw new Error(await r.text())
   return r.json()
 }
@@ -49,19 +51,19 @@ export async function fetchMarketplaceCoverage(): Promise<{
   marketplaces: MarketplaceMeta[]
   total_listings: number
 }> {
-  const r = await fetch('/api/marketplace-coverage')
+  const r = await fetch(`${API_BASE}/api/marketplace-coverage`)
   if (!r.ok) throw new Error(await r.text())
   return r.json()
 }
 
 export async function fetchWatchlist(): Promise<{ keys: string[]; count: number }> {
-  const r = await fetch('/api/watchlist')
+  const r = await fetch(`${API_BASE}/api/watchlist`)
   if (!r.ok) throw new Error(await r.text())
   return r.json()
 }
 
 export async function addWatchlist(key: string): Promise<{ keys: string[] }> {
-  const r = await fetch('/api/watchlist', {
+  const r = await fetch(`${API_BASE}/api/watchlist`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ key }),
@@ -71,7 +73,7 @@ export async function addWatchlist(key: string): Promise<{ keys: string[] }> {
 }
 
 export async function removeWatchlist(key: string): Promise<{ keys: string[] }> {
-  const r = await fetch(`/api/watchlist?${new URLSearchParams({ key })}`, {
+  const r = await fetch(`${API_BASE}/api/watchlist?${new URLSearchParams({ key })}`, {
     method: 'DELETE',
   })
   if (!r.ok) throw new Error(await r.text())
@@ -79,7 +81,7 @@ export async function removeWatchlist(key: string): Promise<{ keys: string[] }> 
 }
 
 export async function fetchCompare(keys: string[]): Promise<{ listings: Listing[]; missing: string[] }> {
-  const r = await fetch(`/api/compare?${new URLSearchParams({ keys: keys.join(',') })}`)
+  const r = await fetch(`${API_BASE}/api/compare?${new URLSearchParams({ keys: keys.join(',') })}`)
   if (!r.ok) throw new Error(await r.text())
   return r.json()
 }

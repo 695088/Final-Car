@@ -33,7 +33,7 @@ from storage import JsonStore
 
 
 def _common(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--out", default="cars.json", help="output JSON path")
+    p.add_argument("--out", default="data/cars.json", help="output JSON path")
     p.add_argument("--query", default=None)
     p.add_argument("--min-price", type=int, default=None)
     p.add_argument("--max-price", type=int, default=None)

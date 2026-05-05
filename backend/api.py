@@ -21,10 +21,11 @@ from normalize import enrich_all
 from watchlist_store import WatchlistStore
 
 ROOT = Path(__file__).resolve().parent
-CARS_JSON = ROOT / "cars.json"
-SEED_JSON = ROOT / "seed_fixtures.json"
-WATCHLIST_JSON = ROOT / "watchlist.json"
-FRONTEND_DIST = ROOT / "frontend" / "dist"
+DATA_DIR = ROOT / "data"
+CARS_JSON = DATA_DIR / "cars.json"
+SEED_JSON = DATA_DIR / "seed_fixtures.json"
+WATCHLIST_JSON = DATA_DIR / "watchlist.json"
+FRONTEND_DIST = ROOT.parent / "frontend" / "dist"
 
 # Marketplace metadata for UI (seed sources flagged sample)
 MARKETPLACE_META: list[dict[str, Any]] = [
@@ -74,9 +75,17 @@ def get_dataset() -> tuple[list[dict[str, Any]], Any]:
 
 app = FastAPI(title="CarRadar API", version="1.0.0")
 
+# Comma-separated origins; defaults cover local Vite dev. In prod, set CORS_ORIGINS
+# to your Vercel URL(s), e.g. "https://final-car.vercel.app".
+_default_origins = "http://localhost:5173,http://127.0.0.1:5173"
+_cors_origins = [
+    o.strip() for o in os.environ.get("CORS_ORIGINS", _default_origins).split(",") if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_cors_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
